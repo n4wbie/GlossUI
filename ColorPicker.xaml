@@ -1,0 +1,115 @@
+<UserControl x:Class="GlossUI.ColorPicker"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="PickSwatch" TargetType="Button">
+            <Setter Property="Width" Value="24"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Margin" Value="0,0,6,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Ellipse Fill="{TemplateBinding Background}" Stroke="{DynamicResource FieldBorder}" StrokeThickness="1"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ChannelBox" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Width" Value="48"/>
+            <Setter Property="Padding" Value="4,3"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="MaxLength" Value="3"/>
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <StackPanel Orientation="Horizontal">
+
+            <!-- saturation / value square -->
+            <Grid x:Name="svArea" Width="220" Height="150" Background="Transparent" Cursor="Cross" ClipToBounds="True"
+                  MouseLeftButtonDown="OnSvDown" MouseMove="OnSvMove" MouseLeftButtonUp="OnSvUp">
+                <Rectangle x:Name="svHue" Fill="Red"/>
+                <Rectangle>
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#FFFFFFFF" Offset="0"/>
+                            <GradientStop Color="#00FFFFFF" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Rectangle>
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#00000000" Offset="0"/>
+                            <GradientStop Color="#FF000000" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Canvas IsHitTestVisible="False">
+                    <Ellipse x:Name="svThumb" Width="14" Height="14" Stroke="White" StrokeThickness="2">
+                        <Ellipse.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="3" Opacity="0.9"/></Ellipse.Effect>
+                    </Ellipse>
+                </Canvas>
+            </Grid>
+
+            <!-- hue bar -->
+            <Grid x:Name="hueArea" Width="22" Height="150" Margin="10,0,0,0" Background="Transparent" Cursor="Hand"
+                  MouseLeftButtonDown="OnHueDown" MouseMove="OnHueMove" MouseLeftButtonUp="OnHueUp">
+                <Rectangle>
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#FF0000" Offset="0"/>
+                            <GradientStop Color="#FFFF00" Offset="0.1667"/>
+                            <GradientStop Color="#00FF00" Offset="0.3333"/>
+                            <GradientStop Color="#00FFFF" Offset="0.5"/>
+                            <GradientStop Color="#0000FF" Offset="0.6667"/>
+                            <GradientStop Color="#FF00FF" Offset="0.8333"/>
+                            <GradientStop Color="#FF0000" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Canvas IsHitTestVisible="False">
+                    <Border x:Name="hueThumb" Width="26" Height="7" Canvas.Left="-2"
+                            BorderBrush="White" BorderThickness="2" CornerRadius="3">
+                        <Border.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="3" Opacity="0.9"/></Border.Effect>
+                    </Border>
+                </Canvas>
+            </Grid>
+
+            <!-- preview + hex -->
+            <StackPanel Margin="14,0,0,0" VerticalAlignment="Top">
+                <Border x:Name="preview" Width="56" Height="56" CornerRadius="28" BorderBrush="{DynamicResource FieldBorder}" BorderThickness="1"
+                        HorizontalAlignment="Left"/>
+                <TextBlock Text="HEX" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,10,0,3"/>
+                <TextBox x:Name="txtHex" Width="84" Padding="6,4" MaxLength="7" TextChanged="OnHexChanged"/>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- RGB -->
+        <Grid Margin="0,12,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="20"/><ColumnDefinition Width="*"/><ColumnDefinition Width="56"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Text="R" VerticalAlignment="Center" Foreground="#C0392B" FontWeight="SemiBold"/>
+            <Slider x:Name="sldR" Grid.Column="1" Minimum="0" Maximum="255" ValueChanged="OnRgbSlider"/>
+            <TextBox x:Name="txtR" Grid.Column="2" Style="{StaticResource ChannelBox}" TextChanged="OnRgbText"/>
+
+            <TextBlock Text="G" Grid.Row="1" VerticalAlignment="Center" Foreground="#27AE60" FontWeight="SemiBold"/>
+            <Slider x:Name="sldG" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="255" ValueChanged="OnRgbSlider"/>
+            <TextBox x:Name="txtG" Grid.Row="1" Grid.Column="2" Style="{StaticResource ChannelBox}" TextChanged="OnRgbText" Margin="0,4,0,0"/>
+
+            <TextBlock Text="B" Grid.Row="2" VerticalAlignment="Center" Foreground="#2980B9" FontWeight="SemiBold"/>
+            <Slider x:Name="sldB" Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="255" ValueChanged="OnRgbSlider"/>
+            <TextBox x:Name="txtB" Grid.Row="2" Grid.Column="2" Style="{StaticResource ChannelBox}" TextChanged="OnRgbText" Margin="0,4,0,0"/>
+        </Grid>
+
+        <!-- quick swatches -->
+        <WrapPanel x:Name="swatchPanel" Margin="0,12,0,0"/>
+    </StackPanel>
+</UserControl>
